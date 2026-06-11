@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="eyebrow">Department of General Services · Fleet Services</div>
+  <h1>Fleet Replacement Dashboard</h1>
+</div>
+
+<div class="tiles">
+  <div class="tile">
+    <div class="label">Fleet Units</div>
+    <div class="metric-value">{{ summary.total_units }}</div>
+    <div class="sub">avg age {{ summary.avg_age_years }} yrs</div>
+  </div>
+  <div class="tile replace">
+    <div class="label">Recommend Replace</div>
+    <div class="metric-value">{{ summary.recommend_replace }}</div>
+    <div class="sub">{{ summary.over_40pct_rule }} past the 40% rule</div>
+  </div>
+  <div class="tile monitor">
+    <div class="label">Monitor</div>
+    <div class="metric-value">{{ summary.recommend_monitor }}</div>
+    <div class="sub">{{ summary.recommend_keep }} keep</div>
+  </div>
+  <div class="tile">
+    <div class="label">Annual Repair Spend</div>
+    <div class="metric-value">${{ '{:,.0f}'.format(summary.annual_repair_spend) }}</div>
+    <div class="sub">{{ '{:,.0f}'.format(summary.annual_downtime_hours) }} downtime hrs/yr</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Replacement Planner — fit the most savings into a budget</h2>
+  <div class="card">
+    <div class="planner">
+      <div class="controls">
+        <label for="budget">Replacement budget</label>
+        <div class="budget-input">
+          <span>$</span>
+          <input id="budget" type="number" min="0" step="10000" value="700000">
+        </div>
+        <p class="hint">FleetRx picks the replacements that recover the most annual cost per dollar spent, without exceeding the budget.</p>
+        <button class="btn" style="margin-top:14px" onclick="runPlanner()">Build plan</button>
+      </div>
+      <div class="results" id="plannerResults">
+        <div class="empty">Enter a budget and build a plan.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Top Replacement Candidates</h2>
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>Unit</th><th>Class</th><th>Dept</th>
+        <th class="num">Repair / Value</th><th>Score</th><th>Recommendation</th><th class="num">Saves / yr</th>
+      </tr></thead>
+      <tbody>
+        {% for v in candidates %}
+        <tr class="clickable" onclick="location.href='{{ url_for('views.vehicle_detail', vehicle_id=v.id) }}'">
+          <td><span class="tag">{{ v.unit_number }}</span></td>
+          <td>{{ v.vehicle_class }}</td>
+          <td>{{ v.department }}</td>
+          <td class="num">{{ '{:.0f}%'.format(v.repair_to_value * 100) }}</td>
+          <td>
+            <div class="score">
+              <div class="barwrap"><div class="bar {{ v.recommendation }}" style="width: {{ v.replacement_score }}%"></div><div class="threshold" style="left:70%"></div></div>
+              <span class="val">{{ v.replacement_score }}</span>
+            </div>
+          </td>
+          <td><span class="pill {{ v.recommendation }}">{{ v.recommendation }}</span></td>
+          <td class="num">${{ '{:,.0f}'.format(v.projected_annual_savings) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>document.addEventListener('DOMContentLoaded', runPlanner);</script>
+{% endblock %}

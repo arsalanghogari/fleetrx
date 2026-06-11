@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FleetRx{% endblock %} · FleetRx</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="wordmark"><span class="lockup">Fleet<span class="rx">Rx</span></span></div>
+    <div class="tagline">Repair-or-replace engine</div>
+    <nav class="nav">
+      <a href="{{ url_for('views.dashboard') }}" class="{{ 'active' if request.endpoint == 'views.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('views.vehicles') }}" class="{{ 'active' if request.endpoint in ('views.vehicles','views.vehicle_detail') }}">Fleet</a>
+      <div class="group-label">Reference</div>
+      <a href="/api/fleet/summary" target="_blank">API: fleet summary</a>
+    </nav>
+  </aside>
+
+  <main class="main">{% block body %}{% endblock %}</main>
+</div>
+
+<!-- Log-repair drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<div class="drawer" id="repairDrawer" role="dialog" aria-label="Log repair">
+  <h3>Log a repair</h3>
+  <p class="muted" id="repairUnitLabel"></p>
+  <input type="hidden" id="rpVehicleId">
+  <label for="rpDesc">Description</label>
+  <input id="rpDesc" placeholder="e.g. Transmission rebuild">
+  <div class="field-row">
+    <div><label for="rpCost">Cost ($)</label><input id="rpCost" type="number" min="0" placeholder="0"></div>
+    <div><label for="rpDowntime">Downtime (hrs)</label><input id="rpDowntime" type="number" min="0" placeholder="0"></div>
+  </div>
+  <label for="rpCategory">Category</label>
+  <select id="rpCategory">
+    <option value="corrective">Corrective</option>
+    <option value="preventive">Preventive</option>
+    <option value="accident">Accident</option>
+  </select>
+  <div class="drawer-actions">
+    <button class="btn" onclick="submitRepair()">Log repair</button>
+    <button class="btn secondary" onclick="closeDrawer()">Cancel</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

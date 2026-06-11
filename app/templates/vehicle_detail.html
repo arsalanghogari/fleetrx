@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ v.unit_number }}{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="eyebrow"><a class="link" href="{{ url_for('views.vehicles') }}">Fleet</a> / {{ v.department }}</div>
+  <h1>{{ v.unit_number }} — {{ v.model_year }} {{ v.make }} {{ v.model }}</h1>
+</div>
+
+<div class="section">
+  <div class="card pad">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="pill {{ v.recommendation }}">{{ v.recommendation }}</span>
+        <div class="score">
+          <div class="barwrap"><div class="bar {{ v.recommendation }}" style="width: {{ v.replacement_score }}%"></div><div class="threshold" style="left:70%"></div></div>
+          <span class="val">{{ v.replacement_score }}/100</span>
+        </div>
+      </div>
+      <button class="btn" onclick="openDrawer({{ v.id }}, '{{ v.unit_number }}')">Log a repair</button>
+    </div>
+    <ul class="drivers" style="margin-top:16px">
+      {% for d in v.analysis.drivers %}<li>{{ d }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Lifecycle Economics</h2>
+  <div class="card">
+    <div class="meta">
+      <div class="item"><div class="k">Current Value</div><div class="v mono">${{ '{:,.0f}'.format(v.current_value) }}</div></div>
+      <div class="item"><div class="k">Replacement Cost</div><div class="v mono">${{ '{:,.0f}'.format(v.replacement_cost) }}</div></div>
+      <div class="item"><div class="k">Age</div><div class="v mono">{{ v.metrics.age_years }} yrs</div></div>
+      <div class="item"><div class="k">Annual Repair Cost</div><div class="v mono">${{ '{:,.0f}'.format(v.metrics.annual_repair_cost) }}</div></div>
+      <div class="item"><div class="k">Repair-to-Value</div><div class="v mono">{{ '{:.0f}%'.format(v.repair_to_value * 100) }}</div></div>
+      <div class="item"><div class="k">Annual Downtime</div><div class="v mono">{{ '{:.0f}'.format(v.metrics.annual_downtime_hours) }} hrs</div></div>
+      <div class="item"><div class="k">Lifetime Repairs</div><div class="v mono">${{ '{:,.0f}'.format(v.metrics.lifetime_repair_cost) }}</div></div>
+      <div class="item"><div class="k">Cost per Mile</div><div class="v mono">${{ '{:.2f}'.format(v.metrics.cost_per_mile) }}</div></div>
+      <div class="item"><div class="k">Odometer</div><div class="v mono">{{ '{:,}'.format(v.odometer_miles) }} mi</div></div>
+      <div class="item"><div class="k">Projected Savings</div><div class="v mono">${{ '{:,.0f}'.format(v.projected_annual_savings) }}/yr</div></div>
+      <div class="item"><div class="k">Simple Payback</div><div class="v mono">{{ v.analysis.simple_payback_years if v.analysis.simple_payback_years is not none else '—' }}{{ ' yrs' if v.analysis.simple_payback_years is not none }}</div></div>
+      <div class="item"><div class="k">Status</div><div class="v">{{ v.status.replace('_',' ') }}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Score Breakdown</h2>
+  <div class="card pad">
+    <div class="signals">
+      <div class="signal">
+        <div class="row"><span>Repair-to-value pressure</span><span class="mono">{{ v.analysis.signals.ratio }}</span></div>
+        <div class="track"><div class="fill" style="width: {{ v.analysis.signals.ratio }}%"></div></div>
+      </div>
+      <div class="signal">
+        <div class="row"><span>Downtime / unreliability</span><span class="mono">{{ v.analysis.signals.downtime }}</span></div>
+        <div class="track"><div class="fill" style="width: {{ v.analysis.signals.downtime }}%"></div></div>
+      </div>
+      <div class="signal">
+        <div class="row"><span>Age &amp; mileage</span><span class="mono">{{ v.analysis.signals.usage }}</span></div>
+        <div class="track"><div class="fill" style="width: {{ v.analysis.signals.usage }}%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Repair History</h2>
+  <div class="card">
+    {% if repairs %}
+    <table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Cost</th><th class="num">Downtime</th></tr></thead>
+      <tbody>
+        {% for r in repairs %}
+        <tr>
+          <td class="mono">{{ r.service_date }}</td>
+          <td>{{ r.description or '—' }}</td>
+          <td>{{ r.category }}</td>
+          <td class="num">${{ '{:,.0f}'.format(r.cost) }}</td>
+          <td class="num">{{ '{:.0f}'.format(r.downtime_hours) }} h</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No repairs recorded for this unit.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

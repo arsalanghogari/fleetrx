@@ -1,0 +1,6 @@
+# Web app + JSON API
+Flask>=3.0
+
+# MCP server (only needed to run mcp_server.py)
+mcp>=1.2
+requests>=2.31

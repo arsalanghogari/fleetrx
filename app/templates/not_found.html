@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block body %}
+<div class="page-head"><h1>Vehicle not found</h1></div>
+<div class="card"><div class="empty">That unit doesn’t exist. <a class="link" href="{{ url_for('views.dashboard') }}">Back to dashboard</a>.</div></div>
+{% endblock %}

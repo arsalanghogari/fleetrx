@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Fleet{% endblock %}
+{% block body %}
+<div class="page-head">
+  <div class="eyebrow">Inventory</div>
+  <h1>Fleet</h1>
+</div>
+
+<div class="toolbar">
+  <select id="fDept" onchange="filterRows()">
+    <option value="">All departments</option>
+    {% for d in departments %}<option value="{{ d.department }}">{{ d.department }} ({{ d.units }})</option>{% endfor %}
+  </select>
+  <select id="fClass" onchange="filterRows()">
+    <option value="">All classes</option>
+    {% for c in vehicles|map(attribute='vehicle_class')|unique %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+  </select>
+  <select id="fRec" onchange="filterRows()">
+    <option value="">All recommendations</option>
+    <option value="REPLACE">Replace</option>
+    <option value="MONITOR">Monitor</option>
+    <option value="KEEP">Keep</option>
+  </select>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr>
+      <th>Unit</th><th>Class</th><th>Dept</th>
+      <th class="num">Age</th><th class="num">Miles</th>
+      <th class="num">Repair / Value</th><th>Score</th><th>Recommendation</th>
+    </tr></thead>
+    <tbody id="rows">
+      {% for v in vehicles %}
+      <tr class="clickable vrow" data-dept="{{ v.department }}" data-class="{{ v.vehicle_class }}" data-rec="{{ v.recommendation }}"
+          onclick="location.href='{{ url_for('views.vehicle_detail', vehicle_id=v.id) }}'">
+        <td><span class="tag">{{ v.unit_number }}</span></td>
+        <td>{{ v.vehicle_class }}</td>
+        <td>{{ v.department }}</td>
+        <td class="num">{{ v.metrics.age_years }}</td>
+        <td class="num">{{ '{:,}'.format(v.odometer_miles) }}</td>
+        <td class="num">{{ '{:.0f}%'.format(v.repair_to_value * 100) }}</td>
+        <td>
+          <div class="score">
+            <div class="barwrap"><div class="bar {{ v.recommendation }}" style="width: {{ v.replacement_score }}%"></div><div class="threshold" style="left:70%"></div></div>
+            <span class="val">{{ v.replacement_score }}</span>
+          </div>
+        </td>
+        <td><span class="pill {{ v.recommendation }}">{{ v.recommendation }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="empty" id="noRows" style="display:none">No vehicles match these filters.</div>
+</div>
+{% endblock %}
